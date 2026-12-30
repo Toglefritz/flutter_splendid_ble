@@ -2,7 +2,7 @@
 
 All notable changes to the `flutter_splendid_ble` plugin will be documented in this file.
 
-## [1.8.2] 2026/12/29
+## [1.8.2]
 - Fixed `getConnectedDevices` failing on real devices because the advertised service UUIDs were cast to the wrong list type
 - Fixed `emitCurrentPermissionStatus` throwing on a permission status it does not recognize. It now reports `unknown`
 - Fixed Dart-side scan filters throwing on devices with empty manufacturer data, and rejecting devices with manufacturer data when the filter's `manufacturerData` was empty
@@ -10,21 +10,21 @@ All notable changes to the `flutter_splendid_ble` plugin will be documented in t
 - Removed deprecated `flutter/cupertino.dart` and `flutter/material.dart` imports, which restores the full pub.dev static analysis score
 - Expanded the test suite and fixed `FakeCentralMethodChannel`, which could not start a scan after `stopScan` and dropped the first `connect` event
 - Added GitHub Actions workflows for CI, documentation deployment to GitHub Pages, and releasing to pub.dev
-## [1.8.1] 2026/11/15
+## [1.8.1]
 - Fixed Android reporting characteristic bytes from `0x80` to `0xFF` as negative numbers in `BleCharacteristicValue.value`
   - Values from notifications and reads are now 0-255 on every platform, matching iOS and macOS
 
-## [1.8.0] 2026/11/13
+## [1.8.0]
 - Added `BleCharacteristic.writeBytes` for writing raw bytes (`List<int>`) to a characteristic without text encoding
   - `writeValue` still takes a `String` and encodes it as UTF-8, so it behaves as before. Use `writeBytes` for binary protocols, since UTF-8 turns bytes from `0x80` to `0xFF` into multi-byte sequences
 - Breaking: the `value` parameter of `CentralPlatformInterface.writeCharacteristic` (and its implementations) is now `List<int>` instead of `String`. Code calling it directly should pass `utf8.encode(value)` or use `writeValue` or `writeBytes`
 
-## [1.7.1] 2026/11/13
+## [1.7.1]
 - Fixed iOS and macOS rejecting characteristics with 16-bit and 32-bit UUIDs
   - CoreBluetooth reports Bluetooth SIG UUIDs in their short form (for example `FF11`), and service discovery returns them that way. The subscribe, unsubscribe, read, and write handlers parsed the UUID with `UUID(uuidString:)`, which only accepts the 36-character form, so these operations failed with `Invalid characteristic UUID format` for any device that uses short UUIDs
   - The handlers now parse with `CBUUID(string:)`, which accepts the 4, 8, and 36-character forms and treats a short UUID and its 128-bit expansion as the same value
 
-## [1.7.0] 2026/11/02
+## [1.7.0]
 
 - Fixed BLE operations silently stopping each other's event streams
   - All central callbacks share one native method channel. Previously, every `startScan`, `connect`, `observeConnectionState`, `discoverServices`, `observeBondState`, `readCharacteristic`, `emitCurrentBluetoothStatus`, and `emitCurrentPermissionStatus` call replaced a single shared callback handler, so the stream returned by the previous call stopped receiving events without an error or done event
@@ -48,7 +48,7 @@ All notable changes to the `flutter_splendid_ble` plugin will be documented in t
 ### Known Limitations
 - Some native failures are reported with an untargeted `error` callback that identifies neither a device nor an operation. These errors are delivered only to the stream of the most recently started scan, connection, connection observation, service discovery, or bond observation, as before. Adapter status, permission status, and characteristic read calls no longer take over delivery of these errors
 
-## [1.6.0] 2026/10/25
+## [1.6.0]
 
 - Cross-platform bonding (pairing) diagnostics
   - Added `SplendidBleCentral.observeBondState`, returning a `Future<Stream<BleBondEvent>>` that reports the operating-system-managed bonding process for a peripheral
@@ -62,7 +62,7 @@ All notable changes to the `flutter_splendid_ble` plugin will be documented in t
 ### Known Limitations
 - iOS and macOS bonding visibility is best-effort and far coarser than Android's, because CoreBluetooth exposes no bonding API, bond-state callback, or bonding failure reason to apps. This is a platform restriction imposed by the operating system, not a limitation of this plugin. On these platforms `observeBondState` derives updates from the lifecycle of operations on encrypted characteristics: it emits an initial `unknown` (the real bond state cannot be read), `bonding` when an acknowledged write to an observed device begins, `bonded` when it succeeds, and `failed` with whatever `CBATTError`/`CBError` detail is available when it fails with an authentication/encryption error. In practice the iOS/macOS failure `category` resolves to `authenticationFailure` or `unknown`.
 
-## [1.5.0] 2026/10/24
+## [1.5.0]
 
 - Characteristic notification streams now isolate updates by device address and characteristic UUID, ignoring case.
 - Notification streams retain their shared native receiver when another subscription or BLE operation installs or
@@ -83,7 +83,7 @@ All notable changes to the `flutter_splendid_ble` plugin will be documented in t
 - `SplendidBleCentral.connect` and `SplendidBleCentral.observeConnectionState` now return `Future<Stream<BleConnectionEvent>>` instead of `Future<Stream<BleConnectionState>>`. Listeners that previously received a `BleConnectionState` now receive a `BleConnectionEvent`; read the connection state from `event.state` and the failure detail (when present) from `event.failure`. Apps that do not need the richer error detail can remain on 1.5.x.
 - The native method channel payload for connection updates changed from a bare status string to a map. This affects only code that bypasses the plugin's Dart API to listen on the `bleConnectionState_<address>` method channel directly.
 
-## [1.4.0] 2026/09/01
+## [1.4.0]
 
 - Made macOS characteristic writes with response truly asynchronous
   - `writeCharacteristic` with write type `.withResponse` now defers the Dart `Future` until CoreBluetooth's `didWriteValueFor` callback confirms the ATT write response
@@ -96,13 +96,13 @@ All notable changes to the `flutter_splendid_ble` plugin will be documented in t
   - Simplified and modernized the plugin's `android/build.gradle` configuration
 - Documentation formatting cleanup
 
-## [1.3.3] 2026/07/28
+## [1.3.3]
 
 - Removed `maxSdkVersion="30"` restriction from location permissions in the Android manifest
   - `ACCESS_COARSE_LOCATION` and `ACCESS_FINE_LOCATION` are no longer capped at API 30
   - Fixes BLE scanning issues on devices where the system requires location permissions regardless of Android version
 
-## [1.3.2] 2026/07/25
+## [1.3.2]
 
 - Automatic GATT cache refresh on Android for bonded devices during reconnection
   - When reconnecting to a previously bonded device, the plugin now calls `BluetoothGatt.refresh()` to clear the local attribute cache before proceeding with MTU negotiation
@@ -110,11 +110,11 @@ All notable changes to the `flutter_splendid_ble` plugin will be documented in t
   - A 300ms delay is applied after the cache refresh to allow the Bluetooth stack to complete the internal invalidation before issuing GATT operations
   - Non-bonded connections are unaffected and proceed immediately without delay
 
-## [1.3.1] 2026/07/25
+## [1.3.1]
 
 - Added a comment on the Android side documenting how to clear the GATT cache
 
-## [1.3.0] 2026/07/23
+## [1.3.0]
 
 - Added Swift Package Manager support for iOS and macOS platforms
   - Created `Package.swift` manifests for both iOS (targeting iOS 13.0) and macOS (targeting macOS 10.15)
@@ -122,7 +122,7 @@ All notable changes to the `flutter_splendid_ble` plugin will be documented in t
   - Updated CocoaPods podspec files to reference the new source paths
   - Plugin now supports both Swift Package Manager and CocoaPods for backward compatibility
 
-## [1.2.0] 2026/06/25
+## [1.2.0]
 
 - Improved Android BLE connection reliability to reduce GATT_ERROR (status 133) failures
   - `connect()` now closes any existing GATT client for the same device before opening a new one, preventing native GATT slot leaks during rapid reconnect cycles
@@ -137,7 +137,7 @@ All notable changes to the `flutter_splendid_ble` plugin will be documented in t
 ### Breaking Changes
 - Android manufacturer data now includes the vendor ID bytes as a prefix, matching the existing iOS behavior. Previously, Android omitted the vendor ID from the complete manufacturer data payload. Code that parses manufacturer data by byte index may need to be updated to account for the two additional leading bytes.
 
-## [1.1.0] 2026/06/05
+## [1.1.0]
 
 - Added support for requesting preferred PHY (physical layer) for BLE connections
   - New `requestPreferredPhy` method supports LE 1M, LE 2M, and LE Coded PHYs
@@ -167,7 +167,7 @@ All notable changes to the `flutter_splendid_ble` plugin will be documented in t
 - Added ability to copy test results in the test app
 - Code cleanup and formatting improvements
 
-## [0.1.0] 2023/10/07
+## [0.1.0]
 
 - Initial support for Bluetooth operations on Android:
     - Bluetooth status checking.
@@ -181,7 +181,7 @@ All notable changes to the `flutter_splendid_ble` plugin will be documented in t
 - Android example application to demonstrate basic usage.
 - Comprehensive documentation for Android functionality.
 
-## [0.2.0] 2023/11/02
+## [0.2.0]
 
 - Finalized support for Android.
 - Added support for Bluetooth operations MacOS:
@@ -197,7 +197,7 @@ All notable changes to the `flutter_splendid_ble` plugin will be documented in t
 - Comprehensive documentation for MacOS functionality.
 - Added automated test for all plugin methods.
 
-## [0.3.0] 2023/11/07
+## [0.3.0]
 
 - Added support for Bluetooth operations on iOS:
     - Bluetooth status checking.
@@ -212,83 +212,83 @@ All notable changes to the `flutter_splendid_ble` plugin will be documented in t
 - Comprehensive documentation for iOS functionality.
 - Added extensive usage/tutorials content to README.
 
-## [0.4.0] 2023/11/08
+## [0.4.0]
 
 - Fixed linter issues
 - Updated documentation, especially around handling of streams
 
-## [0.4.1] 2023/11/08
+## [0.4.1]
 
 - Cosmetic updates to README
 
-## [0.4.2] 2023/11/08
+## [0.4.2]
 
 - README updates
 
-## [0.5.0] 2023/11/17
+## [0.5.0]
 
 - Updated example app
 - Wrote extensive tutorial article
 
-## [0.6.0] 2023/12/16
+## [0.6.0]
 
 - Updated dependencies
 - Updated scan filtering by UUID
 
-## [0.7.0] 2023/01/11
+## [0.7.0]
 
 - Updated dependencies
 - Updated documentation
 - Updated formatting to meet Dart standards
 
-## [0.8.0] 2023/01/15
+## [0.8.0]
 
 - Clear scan results when restarting BLE scan
 - Updated documentation for example app
 
-## [0.9.0] 2024/05/23
+## [0.9.0]
 
 - Updated Bluetooth permissions handling process
 - Updated documentation
 
-## [0.10.0] 2024/05/24
+## [0.10.0]
 
 - Re-formatted project according to Dart standards
 
-## [0.11.0] 2024/05/31
+## [0.11.0]
 
 - Added ability to filter scans by service UUIDs on macOS
 - Added content to the README about configuring and requesting permissions
 
-## [0.11.1] 2024/06/02
+## [0.11.1]
 
 - Updated Dartdoc references
 
-## [0.11.2] 2024/06/11
+## [0.11.2]
 
 - Updated documentation
 
-## [0.11.3] 2024/06/14
+## [0.11.3]
 
 - Updated documentation
 
-## [0.12.0] 2024/08/24
+## [0.12.0]
 
 - Updated lint rules for example
 - Updated lint rules for plugin
 - Updated documentation
 - Updated characteristic interaction UI
 
-## [0.13.0] 2024/08/31
+## [0.13.0]
 
 - Added method to get connected Bluetooth devices (currently only for iOS and macOS)
 
-## [0.14.0] 2025/01/25
+## [0.14.0]
 
 - Created a new documentation site using Docusaurus: https://splendid-ble.web.app/
 - Updated handling of scan filters on Android
 
-## [0.15.0] 2025/02/10
+## [0.15.0]
 
 - Added support for scanning BLE peripherals capable of accepting scan requests. Devices like this
   may spread their advertising data over multiple packets. This change allows app using this plugin
@@ -299,20 +299,20 @@ All notable changes to the `flutter_splendid_ble` plugin will be documented in t
 - Manufacturer data for the `BleDevice` class is now represented by a custom class rather than a string; this is the `ManufacturerData` class.
   - If you wish to continue using the manufacturer data as a string, you can use `manufacturerData.payload` to get the raw data.
 
-## [0.16.0] 2025/04/07
+## [0.16.0]
 
 - Added support for scanning BLE peripherals capable of accepting scan requests on macOS platforms.
 
-## [0.16.1] 2025/04/19
+## [0.16.1]
 
 - Updated Android Gradle plugin version and dependencies
 
-## [0.16.2] 2025/06/14
+## [0.16.2]
 
 - Updated example app localization dependencies
 - Fixed scan filtering by UUID for Android
 
-## [0.17.0] 2025/06/29
+## [0.17.0]
 
 - Updated filtering devices by name
 - Updated filtering devices by vendor ID
@@ -320,12 +320,12 @@ All notable changes to the `flutter_splendid_ble` plugin will be documented in t
 - Added Bluetooth mocking tools for testing purposes
 - Added integration tests for the example app as references
 
-## [0.18.0] 2025/09/23
+## [0.18.0]
 
 - Updated Method Channel calls to be asynchronous
   - Async Method Channel calls allow for more robust error handling 
 
-## [0.19.0] 2025/11/28
+## [0.19.0]
 
 - Implemented native Android Bluetooth permission handling
   - Added `BluetoothPermissionsHandler` class for Android platform
@@ -343,7 +343,7 @@ All notable changes to the `flutter_splendid_ble` plugin will be documented in t
 ### Breaking Changes
 - Android apps must now declare Bluetooth permissions in their AndroidManifest.xml (see documentation)
 
-## [0.20.0] 2025/12/30
+## [0.20.0]
 
 - Enhanced Android BLE write operations with improved reliability and asynchronous handling
   - Implemented sequential write operation queue to prevent race conditions
@@ -355,7 +355,7 @@ All notable changes to the `flutter_splendid_ble` plugin will be documented in t
 - Code cleanup and optimization for better performance
 - Updated documentation for improved clarity
 
-## [1.0.0] 2026/01/22
+## [1.0.0]
 
 ### Platform Synchronization
 - Synchronized BLE APIs across Android, iOS, and macOS platforms for consistent behavior
