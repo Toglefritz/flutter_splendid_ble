@@ -2,7 +2,8 @@ name: Release
 
 # Manual release pipeline. Run it from the Actions tab on the main branch.
 #
-# 1. validate: analyze, test, and `flutter pub publish --dry-run` for the version in pubspec.yaml.
+# 1. validate: runs tool/prepare_release.dart (version and changelog checks, analyze, test, and
+#    `flutter pub publish --dry-run`) for the version in pubspec.yaml.
 # 2. release: tag the commit, run publish.yml at that tag, then create the GitHub release.
 #
 # pub.dev only accepts a publish from a run whose ref is the release tag, so the tag has to exist before the publish
@@ -27,18 +28,6 @@ jobs:
         id: version
         run: echo "version=$(grep '^version:' pubspec.yaml | awk '{print $2}')" >> "$GITHUB_OUTPUT"
 
-      - name: Check the tag does not exist yet
-        run: |
-          if git ls-remote --exit-code --tags origin "refs/tags/v${{ steps.version.outputs.version }}"; then
-            echo "::error::Tag v${{ steps.version.outputs.version }} already exists. Bump the version in pubspec.yaml."
-            exit 1
-          fi
-
-      - name: Check CHANGELOG.md has an entry for this version
-        run: |
-          grep -q '^## \[${{ steps.version.outputs.version }}\]' CHANGELOG.md \
-            || { echo "::error::CHANGELOG.md has no section for ${{ steps.version.outputs.version }}."; exit 1; }
-
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -46,12 +35,10 @@ jobs:
 
       - run: flutter pub get
 
-      - run: flutter analyze --no-fatal-infos
-
-      - run: flutter test
-
-      - name: Publish dry run
-        run: flutter pub publish --dry-run
+      # Checks version and changelog consistency, that the tag is unused, static analysis, the test suite, and the
+      # publish dry run. It exits non-zero if any of them fails.
+      - name: Prepare release checks
+        run: dart tool/prepare_release.dart
 
   release:
     needs: validate
