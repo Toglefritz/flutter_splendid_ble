@@ -70,9 +70,11 @@ class FakeCentralMethodChannel extends CentralPlatformInterface {
       _permissionStatusController =
       StreamController<BluetoothPermissionStatus>.broadcast();
 
-  /// A stream controller that emits fake BLE devices found during scanning.
-  final StreamController<BleDevice> _scanResultsController =
-      StreamController<BleDevice>.broadcast();
+  /// The stream controller for the scan in progress, or null when no scan is active.
+  ///
+  /// Each call to [startScan] creates a new controller, so a scan can be started again after [stopScan] closed the
+  /// previous one.
+  StreamController<BleDevice>? _scanResultsController;
 
   /// A map of device addresses to their associated BLE connection event stream controllers. Used to simulate and emit
   /// connection state updates (including failures) for individual devices.
@@ -224,25 +226,34 @@ class FakeCentralMethodChannel extends CentralPlatformInterface {
     List<ScanFilter>? filters,
     ScanSettings? settings,
   }) async {
+    // Each scan gets its own controller. A previous scan is ended first so its listeners are not left hanging.
+    await _scanResultsController?.close();
+    final StreamController<BleDevice> controller =
+        StreamController<BleDevice>.broadcast();
+    _scanResultsController = controller;
+
     // Simulate a scan by adding fake devices after a short delay.
     Future.delayed(const Duration(milliseconds: 100), () {
       for (final BleDevice device in _fakeDevices) {
         // Check that the device matches the filters. The filtering logic is the same as the logic used in
         // `CentralMethodChannel`. However, note that the filtering applied by the native side is not used here so it is
         // not a perfect match.
+        if (controller.isClosed) return;
         if (filters.deviceMatchesFilters(device)) {
-          _scanResultsController.add(device);
+          controller.add(device);
         }
         // If the device does not match the filters, it is ignored.
       }
     });
 
-    return _scanResultsController.stream;
+    return controller.stream;
   }
 
   @override
   Future<void> stopScan() async {
-    await _scanResultsController.close();
+    final StreamController<BleDevice>? controller = _scanResultsController;
+    _scanResultsController = null;
+    await controller?.close();
   }
 
   @override
@@ -262,7 +273,13 @@ class FakeCentralMethodChannel extends CentralPlatformInterface {
         _connectionStates[deviceAddress] ?? BleConnectionState.disconnected;
 
     // Emit the initial state
-    controller.add(BleConnectionEvent(state: initialState));
+    // The event is deferred so the caller can attach a listener to the returned broadcast stream first. Events added
+    // to a broadcast stream with no listener are dropped.
+    Future<void>.delayed(Duration.zero, () {
+      if (!controller.isClosed) {
+        controller.add(BleConnectionEvent(state: initialState));
+      }
+    });
 
     // Simulate connection after a short delay
     Future<void>.delayed(const Duration(milliseconds: 50), () {

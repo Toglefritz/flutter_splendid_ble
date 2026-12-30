@@ -24,7 +24,9 @@ class ConnectedBleDevice extends BleDevice {
     return ConnectedBleDevice(
       name: map['name'] as String,
       address: map['identifier'] as String,
-      advertisedServiceUuids: map['advertisedServiceUuids'] as List<String>,
+      advertisedServiceUuids: (map['advertisedServiceUuids'] as List<dynamic>)
+          .map((dynamic uuid) => uuid as String)
+          .toList(),
     );
   }
 }

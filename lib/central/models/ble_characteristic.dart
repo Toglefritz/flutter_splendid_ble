@@ -39,7 +39,7 @@ class BleCharacteristic {
   /// Constructs a [BleCharacteristic] from a map.
   ///
   /// The map must contain keys 'uuid', 'properties', and 'permissions' with appropriate values.
-  factory BleCharacteristic.fromMap(Map<String, dynamic> map) {
+  factory BleCharacteristic.fromMap(Map<dynamic, dynamic> map) {
     return BleCharacteristic(
       address: map['address'] as String,
       uuid: map['uuid'] as String,

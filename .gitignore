@@ -33,3 +33,6 @@ build/
 # Swift Package Manager
 .build/
 .swiftpm/
+
+# Test coverage output
+coverage/

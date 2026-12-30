@@ -86,12 +86,12 @@ abstract class CentralPlatformInterface extends PlatformInterface {
   Future<Stream<BleDevice>> startScan({
     List<ScanFilter>? filters,
     ScanSettings? settings,
-  }) {
+  }) async {
     throw UnimplementedError('startScan() has not been implemented.');
   }
 
   /// Stops an ongoing Bluetooth scan or, if no scan is running, does nothing.
-  Future<void> stopScan() {
+  Future<void> stopScan() async {
     throw UnimplementedError('stopScan() has not been implemented.');
   }
 
@@ -117,7 +117,9 @@ abstract class CentralPlatformInterface extends PlatformInterface {
   }
 
   /// Returns the current connection state for the Bluetooth device with the specified address.
-  Future<BleConnectionState> getCurrentConnectionState(String deviceAddress) {
+  Future<BleConnectionState> getCurrentConnectionState(
+    String deviceAddress,
+  ) async {
     throw UnimplementedError(
       'getCurrentConnectionState() has not been implemented.',
     );

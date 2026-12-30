@@ -129,6 +129,7 @@ class BleCommonUtilities {
       return BluetoothPermissionStatus.values.firstWhere(
         (BluetoothPermissionStatus status) =>
             status.identifier == permissionStatusString,
+        orElse: () => BluetoothPermissionStatus.unknown,
       );
     });
 

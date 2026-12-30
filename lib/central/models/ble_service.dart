@@ -27,13 +27,13 @@ class BleService {
   ///
   /// The map should contain a 'serviceUuid' key for the UUID of the service and a 'characteristics' key containing a
   /// list of maps, each of which can be used to initialize a [BleCharacteristic] instance.
-  factory BleService.fromMap(Map<String, dynamic> map) {
+  factory BleService.fromMap(Map<dynamic, dynamic> map) {
     return BleService(
       serviceUuid: map['serviceUuid'] as String,
       characteristics: (map['characteristics'] as List)
           .map(
             (charMap) =>
-                BleCharacteristic.fromMap(charMap as Map<String, dynamic>),
+                BleCharacteristic.fromMap(charMap as Map<dynamic, dynamic>),
           )
           .toList(),
     );

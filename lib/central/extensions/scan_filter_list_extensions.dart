@@ -41,7 +41,10 @@ extension ScanFilterListExtensions on List<ScanFilter>? {
       // Check if full manufacturer data matches exactly.
       final ManufacturerData? data = device.manufacturerData;
       bool matchesManufacturerData = false;
-      if (filter.manufacturerData != null && data != null) {
+      if (filter.manufacturerData == null || filter.manufacturerData!.isEmpty) {
+        // If no manufacturer data is specified in the filter, we consider it a match.
+        matchesManufacturerData = true;
+      } else if (data != null && data.manufacturerId.length >= 2) {
         // Convert ManufacturerData to a compatible map for comparison.
         final Map<int, List<int>> deviceMap = {
           (data.manufacturerId[0] | (data.manufacturerId[1] << 8)):
@@ -56,10 +59,6 @@ extension ScanFilterListExtensions on List<ScanFilter>? {
             )) {
           matchesManufacturerData = true;
         }
-      } else {
-        // If no manufacturer data is specified in the filter, we consider it a match.
-        matchesManufacturerData =
-            filter.manufacturerData == null || filter.manufacturerData!.isEmpty;
       }
 
       // If all conditions match, return true.
