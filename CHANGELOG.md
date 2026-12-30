@@ -2,6 +2,14 @@
 
 All notable changes to the `flutter_splendid_ble` plugin will be documented in this file.
 
+## [1.8.2] 2026/12/29
+- Fixed `getConnectedDevices` failing on real devices because the advertised service UUIDs were cast to the wrong list type
+- Fixed `emitCurrentPermissionStatus` throwing on a permission status it does not recognize. It now reports `unknown`
+- Fixed Dart-side scan filters throwing on devices with empty manufacturer data, and rejecting devices with manufacturer data when the filter's `manufacturerData` was empty
+- Exported `BleConnectionParameters`, `ManufacturerData`, and the plugin exception types from `flutter_splendid_ble.dart`
+- Removed deprecated `flutter/cupertino.dart` and `flutter/material.dart` imports, which restores the full pub.dev static analysis score
+- Expanded the test suite and fixed `FakeCentralMethodChannel`, which could not start a scan after `stopScan` and dropped the first `connect` event
+- Added GitHub Actions workflows for CI, documentation deployment to GitHub Pages, and releasing to pub.dev
 ## [1.8.1] 2026/11/15
 - Fixed Android reporting characteristic bytes from `0x80` to `0xFF` as negative numbers in `BleCharacteristicValue.value`
   - Values from notifications and reads are now 0-255 on every platform, matching iOS and macOS
