@@ -58,7 +58,8 @@ class BleBondEvent {
 
     return BleBondEvent(
       state: state,
-      failure: state == BleBondState.failed ? BleBondFailure.fromMap(map) : null,
+      failure:
+          state == BleBondState.failed ? BleBondFailure.fromMap(map) : null,
     );
   }
 

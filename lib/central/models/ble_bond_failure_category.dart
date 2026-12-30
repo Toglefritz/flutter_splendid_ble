@@ -83,7 +83,8 @@ enum BleBondFailureCategory {
     }
 
     final String normalized = identifier.toLowerCase();
-    for (final BleBondFailureCategory category in BleBondFailureCategory.values) {
+    for (final BleBondFailureCategory category
+        in BleBondFailureCategory.values) {
       if (category.identifier.toLowerCase() == normalized) {
         return category;
       }
