@@ -2,6 +2,9 @@
 
 All notable changes to the `flutter_splendid_ble` plugin will be documented in this file.
 
+## [1.8.3]
+- Minor fixes and improvements
+
 ## [1.8.2]
 - Fixed `getConnectedDevices` failing on real devices because the advertised service UUIDs were cast to the wrong list type
 - Fixed `emitCurrentPermissionStatus` throwing on a permission status it does not recognize. It now reports `unknown`
