@@ -14,12 +14,12 @@ const config = {
   tagline: 'Documentation for the Splendid BLE Flutter plugin.',
   favicon: 'img/favicon.ico',
 
-  // The site is deployed to GitHub Pages for the Toglefritz/flutter_ble repository.
+  // The site is deployed to GitHub Pages for the Toglefritz/flutter_splendid_ble repository.
   url: 'https://toglefritz.github.io',
   // Project sites on GitHub Pages are served from /<repository name>/.
-  baseUrl: '/flutter_ble/',
+  baseUrl: '/flutter_splendid_ble/',
   organizationName: 'Toglefritz',
-  projectName: 'flutter_ble',
+  projectName: 'flutter_splendid_ble',
   onBrokenLinks: 'throw',
   onBrokenMarkdownLinks: 'warn',
 
