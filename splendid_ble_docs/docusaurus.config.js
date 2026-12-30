@@ -14,12 +14,12 @@ const config = {
   tagline: 'Documentation for the Splendid BLE Flutter plugin.',
   favicon: 'img/favicon.ico',
 
-  // Set the production url of your site here
-  url: 'https://your-docusaurus-site.example.com',
-  // Set the /<baseUrl>/ pathname under which your site is served
-  // For GitHub pages deployment, it is often '/<projectName>/'
-  baseUrl: '/',
-
+  // The site is deployed to GitHub Pages for the Toglefritz/flutter_ble repository.
+  url: 'https://toglefritz.github.io',
+  // Project sites on GitHub Pages are served from /<repository name>/.
+  baseUrl: '/flutter_ble/',
+  organizationName: 'Toglefritz',
+  projectName: 'flutter_ble',
   onBrokenLinks: 'throw',
   onBrokenMarkdownLinks: 'warn',
 
