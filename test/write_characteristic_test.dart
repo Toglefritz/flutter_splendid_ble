@@ -1,9 +1,8 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
-import 'package:flutter_splendid_ble/central/central_platform_interface.dart';
 import 'package:flutter_splendid_ble/central/central_method_channel.dart';
+import 'package:flutter_splendid_ble/central/central_platform_interface.dart';
 import 'package:flutter_splendid_ble/central/models/ble_characteristic.dart';
 import 'package:flutter_test/flutter_test.dart';
 
